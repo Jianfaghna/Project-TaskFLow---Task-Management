@@ -1,0 +1,71 @@
+{# FILE | Pencarian, filter, dan pilihan aktif di Board dan Daftar #}
+
+{# BAGIAN | Field filter yang digunakan oleh kedua tampilan #}
+{% macro filter_select(field, caption, choices) %}
+<label class="form-label" for="{{ field }}">{{ caption }}</label>
+<select class="form-select {{ 'is-invalid' if errors.get(field) }}" id="{{ field }}" name="{{ field }}" aria-describedby="{{ field }}-filter-error">
+    <option value="">Semua</option>
+    {% for value, label in choices %}
+    <option value="{{ value }}" {{ 'selected' if filters[field] == value }}>{{ label }}</option>
+    {% endfor %}
+</select>
+<div id="{{ field }}-filter-error" class="invalid-feedback">{{ errors.get(field, '') }}</div>
+{% endmacro %}
+{% set labels = label_choices|default({}) %}
+{% set view_args = {'view': 'board'} if board_view else {} %}
+
+{# BAGIAN | Filter utama dan filter tambahan #}
+<form method="get" class="filter-card {{ 'board-filters' if board_view }}" data-task-filter aria-label="Filter tugas">
+    {% if board_view %}<input type="hidden" name="view" value="board">{% endif %}
+    <div class="row g-3 align-items-end">
+        <div class="col-12 {{ 'col-sm-6 col-lg' if board_view else 'col-xl-3' }}">
+            <label class="form-label" for="search">Cari judul</label>
+            <div class="input-with-icon">{{ icon('search', 16) }}<input class="form-control" type="search" id="search" name="search" value="{{ filters.search }}" placeholder="Temukan tugasmu..."></div>
+        </div>
+        {% if board_view %}
+        <div class="col-12 col-sm-6 col-lg-3">{{ filter_select('label', 'Label', labels.items()|sort(attribute='1')) }}</div>
+        <div class="col-auto">
+            <label class="board-overdue-shortcut">
+                <input class="form-check-input" type="checkbox" id="overdue" name="overdue" value="1" aria-describedby="overdue-filter-error" data-board-overdue {{ 'checked' if filters.overdue == '1' }}>
+                {{ icon('clock', 15) }}Terlambat
+            </label>
+            <div id="overdue-filter-error" class="invalid-feedback">{{ errors.get('overdue', '') }}</div>
+        </div>
+        {% else %}
+        <div class="col-6 col-xl">{{ filter_select('status', 'Status', status_labels.items()) }}</div>
+        <div class="col-6 col-xl">{{ filter_select('priority', 'Prioritas', priority_labels.items()) }}</div>
+        <div class="col-6 col-xl">{{ filter_select('overdue', 'Deadline', [('1', 'Terlambat')]) }}</div>
+        <div class="col-6 col-xl">{{ filter_select('label', 'Label', labels.items()|sort(attribute='1')) }}</div>
+        {% endif %}
+        <div class="col-12 col-lg-auto d-flex flex-wrap gap-2">
+            <button class="btn btn-primary" type="submit" id="apply-task-filter">
+                {{ icon('filter', 15) }}<span class="task-filter-idle">Terapkan</span><span class="task-filter-loading">Memuat…</span>
+            </button>
+            <a class="btn btn-outline-secondary" href="{{ url_for(list_endpoint, **view_args) }}" id="reset-task-filter" data-task-filter-link>Reset</a>
+        </div>
+    </div>
+    {% if board_view %}
+    <details class="board-more-filters" {% if errors.get('status') or errors.get('priority') %}open{% endif %}>
+        <summary>{{ icon('chevron-down', 15) }}Filter lainnya</summary>
+        <div class="row g-3 mt-0">
+            <div class="col-6 col-lg-3">{{ filter_select('status', 'Status', status_labels.items()) }}</div>
+            <div class="col-6 col-lg-3">{{ filter_select('priority', 'Prioritas', priority_labels.items()) }}</div>
+        </div>
+    </details>
+    {% if active_filters %}
+    <div class="board-filter-chips" aria-label="Filter aktif">
+        {% set chip_labels = {
+            'search': 'Judul · ' ~ filters.search,
+            'label': 'Label · ' ~ labels.get(filters.label, filters.label),
+            'overdue': 'Terlambat',
+            'status': 'Status · ' ~ status_labels.get(filters.status, filters.status),
+            'priority': 'Prioritas · ' ~ priority_labels.get(filters.priority, filters.priority)
+        } %}
+        {% for key in active_filters %}
+        {% set remaining = dict(active_filters.items()|rejectattr('0', 'equalto', key)) %}
+        <a href="{{ url_for(list_endpoint, view='board', **remaining) }}" data-task-filter-link aria-label="Hapus filter {{ chip_labels[key] }}">{{ chip_labels[key] }}{{ icon('close', 13) }}</a>
+        {% endfor %}
+    </div>
+    {% endif %}
+    {% endif %}
+</form>

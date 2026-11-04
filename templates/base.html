@@ -1,0 +1,118 @@
+{# FILE | Kerangka utama halaman publik dan halaman pengguna #}
+
+{% from "_icons.html" import icon, brand %}
+{% set task_menu_active = request.endpoint in ['pages.tasks', 'pages.admin_tasks', 'pages.task_detail', 'pages.task_edit'] %}
+{% set section_name = 'Dashboard' if request.endpoint == 'pages.dashboard' else 'Tambah tugas' if request.endpoint == 'pages.task_create' else 'Tugas' if task_menu_active else 'TaskFlow' %}
+<!DOCTYPE html>
+<html lang="id">
+{# BAGIAN | Metadata, stylesheet, dan JavaScript #}
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <meta name="csrf-token" content="{{ csrf_token() }}">
+    <meta name="theme-color" content="#800020">
+    <title>{% block title %}TaskFlow{% endblock %}</title>
+    <link rel="icon" href="{{ url_for('static', filename='favicon.svg') }}" type="image/svg+xml">
+    <link rel="preload" href="{{ url_for('static', filename='vendor/plus-jakarta-sans/plus-jakarta-sans.ttf') }}"
+          as="font" type="font/ttf" crossorigin>
+    <link rel="stylesheet" href="{{ url_for('static', filename='vendor/bootstrap/bootstrap.min.css') }}">
+    {% block vendor_styles %}{% endblock %}
+    <link rel="stylesheet" href="{{ url_for('static', filename='css/app.css') }}">
+    <script src="{{ url_for('static', filename='js/shared/ui.js') }}" defer></script>
+    <script src="{{ url_for('static', filename='js/shared/auth.js') }}" defer></script>
+    {% block scripts %}{% endblock %}
+</head>
+<body class="{{ 'workspace-page' if g.user else 'auth-page' }}">
+    <a class="skip-link" href="#main-content">Lewati ke konten</a>
+    {% if g.user %}
+    <div class="app-shell">
+        {# BAGIAN | Navigasi dan akun pengguna #}
+        <aside class="app-sidebar" id="app-sidebar" aria-label="Navigasi aplikasi">
+            <div class="sidebar-brand-row">
+                <a class="brand" href="{{ url_for('pages.index') }}" aria-label="TaskFlow beranda">{{ brand() }}</a>
+                <button class="icon-button sidebar-close" type="button" data-sidebar-close aria-label="Tutup navigasi">{{ icon('close') }}</button>
+            </div>
+            <div class="workspace-label"><span class="workspace-emblem">TF</span><div><strong>Ruang kerja</strong><span>Task Management</span></div></div>
+            <p class="nav-section-label">MENU UTAMA</p>
+            <nav class="sidebar-nav" aria-label="Menu utama">
+                <a class="sidebar-link {{ 'is-active' if request.endpoint == 'pages.dashboard' }}" href="{{ url_for('pages.dashboard') }}" {% if request.endpoint == 'pages.dashboard' %}aria-current="page"{% endif %}>{{ icon('grid') }}<span>Dashboard</span></a>
+                <a class="sidebar-link {{ 'is-active' if task_menu_active }}" href="{{ url_for('pages.admin_tasks' if g.user.role == 'admin' else 'pages.tasks', view='board') }}" {% if task_menu_active %}aria-current="page"{% endif %}>{{ icon('tasks') }}<span>{{ 'Kelola Tugas' if g.user.role == 'admin' else 'Tugas Saya' }}</span></a>
+            </nav>
+            <div class="sidebar-bottom">
+                <div class="sidebar-note">{{ icon('spark', 22) }}<p>Satu tugas.<br><strong>Satu langkah maju.</strong></p></div>
+                <a class="btn nav-create-task" href="{{ url_for('pages.task_create') }}" {% if request.endpoint == 'pages.task_create' %}aria-current="page"{% endif %}>{{ icon('plus', 17) }}Tambah Tugas</a>
+                <details class="account-menu" data-account-menu>
+                    <summary class="account-summary" aria-label="Menu akun {{ g.user.full_name }}">
+                        <span class="avatar" aria-hidden="true">{{ g.user.full_name[0]|upper }}</span>
+                        <div><strong class="user-name">{{ g.user.full_name }}</strong><span>{{ 'Administrator' if g.user.role == 'admin' else 'Member' }}</span></div>
+                        {{ icon('chevron-down', 15) }}
+                    </summary>
+                    <div class="account-menu-panel">
+                        <button class="logout-control" type="button" data-logout data-endpoint="{{ url_for('auth_api.logout') }}">{{ icon('logout', 18) }}Keluar</button>
+                        <p class="logout-error" role="alert" data-logout-error hidden></p>
+                    </div>
+                </details>
+            </div>
+        </aside>
+        <button class="sidebar-backdrop" type="button" data-sidebar-close aria-label="Tutup navigasi" hidden></button>
+        <div class="app-area">
+            <header class="app-topbar">
+                <div class="d-flex align-items-center gap-3"><button class="icon-button sidebar-toggle" type="button" data-sidebar-toggle aria-controls="app-sidebar" aria-expanded="false" aria-label="Buka navigasi">{{ icon('menu') }}</button><span class="topbar-breadcrumb">Ruang kerja <span>/</span> <strong>{{ section_name }}</strong></span></div>
+                <span class="topbar-role">{{ icon('shield', 15) if g.user.role == 'admin' else icon('user', 15) }} {% if ui_preview %}Preview · {% endif %}{{ 'Admin' if g.user.role == 'admin' else 'Member' }}</span>
+            </header>
+    {% else %}
+    {# BAGIAN | Layout Login dan Register #}
+    <div class="auth-layout">
+        <aside class="auth-story" aria-label="Tentang TaskFlow">
+            <a class="brand story-brand" href="{{ url_for('pages.index') }}" aria-label="TaskFlow beranda">{{ brand() }}</a>
+            <div class="story-content">
+                <h2>Lebih terarah.<br>Lebih banyak<br><em>selesai.</em></h2>
+                <p>Rapikan rencana, tentukan prioritas,<br>dan jalani harimu satu tugas setiap waktu.</p>
+                <div class="flow-illustration" aria-hidden="true">
+                    <div class="illustration-top"><span class="illustration-dots"><i></i><i></i><i></i></span><span>My daily flow</span><span>···</span></div>
+                    <div class="mini-board">
+                        <div class="mini-column"><span class="mini-column-title"><i class="mini-dot todo"></i>To Do</span><div class="mini-task"><span class="mini-tag">Rencana</span><strong>Mulai dari yang penting</strong><div class="mini-task-footer">{{ icon('calendar', 12) }}<span>Hari ini</span><span class="mini-avatar">A</span></div></div><div class="mini-task ghost-task"><span></span><span></span></div></div>
+                        <div class="mini-column"><span class="mini-column-title"><i class="mini-dot progress"></i>In Progress</span><div class="mini-task"><span class="mini-tag violet">Fokus</span><strong>Satu langkah lebih dekat</strong><div class="mini-progress"><span></span></div></div></div>
+                        <div class="mini-column"><span class="mini-column-title"><i class="mini-dot done"></i>Done</span><div class="mini-task complete-task"><span class="mini-check">{{ icon('check', 17) }}</span><strong>Hari yang produktif</strong><span class="mini-done-label">Selesai dengan baik</span></div></div>
+                    </div>
+                </div>
+            </div>
+            <div class="story-footer"><span class="story-footer-line"></span> Rencanakan. Kerjakan. Selesaikan.</div>
+        </aside>
+        <div class="auth-form-side">
+            <a class="brand auth-mobile-brand" href="{{ url_for('pages.index') }}" aria-label="TaskFlow beranda">{{ brand() }}</a>
+    {% endif %}
+            {# BAGIAN | Area konten halaman #}
+            <main id="main-content" class="{{ 'app-main' if g.user else 'auth-main' }}">
+                {% block content %}{% endblock %}
+            </main>
+            {% if not g.user %}<footer class="auth-footer">{% if ui_preview %}Preview desain <span>·</span> Data contoh, tidak tersimpan.{% else %}TaskFlow <span>·</span> Fokus pada yang penting.{% endif %}</footer>{% endif %}
+        </div>
+    </div>
+    {% if g.user %}
+    {# BAGIAN | Dialog konfirmasi Logout #}
+    <dialog id="logout-dialog" class="confirm-dialog" aria-labelledby="logout-title" aria-describedby="logout-description">
+        <form method="dialog">
+            <span class="dialog-symbol">{{ icon('logout', 26) }}</span>
+            <h2 id="logout-title">Keluar dari TaskFlow?</h2>
+            <p id="logout-description">Kamu perlu masuk lagi untuk mengakses tugasmu.</p>
+            <div class="dialog-actions">
+                <button class="btn btn-outline-secondary" value="cancel" autofocus>Batal</button>
+                <button class="btn btn-primary" value="confirm">Ya, keluar</button>
+            </div>
+        </form>
+    </dialog>
+    {# BAGIAN | Dialog konfirmasi hapus tugas #}
+    <dialog id="delete-task-dialog" class="confirm-dialog" aria-labelledby="delete-dialog-title" aria-describedby="delete-dialog-description">
+        <form method="dialog">
+            <span class="dialog-symbol">{{ icon('trash', 26) }}</span>
+            <h2 id="delete-dialog-title">Hapus tugas ini?</h2>
+            <p id="delete-dialog-description"><strong data-delete-title></strong> akan dihapus permanen. Tindakan ini tidak dapat dibatalkan.</p>
+            <div class="dialog-actions"><button class="btn btn-outline-secondary" value="cancel" autofocus>Batal</button><button class="btn btn-danger" value="confirm">Ya, hapus tugas</button></div>
+        </form>
+    </dialog>
+    {% endif %}
+    {% block notifications %}{% endblock %}
+    <noscript><div class="noscript-alert">Aktifkan JavaScript untuk menggunakan formulir TaskFlow.</div></noscript>
+</body>
+</html>

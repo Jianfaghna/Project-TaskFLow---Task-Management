@@ -1,0 +1,73 @@
+{# FILE | Dashboard statistik untuk Member dan Admin #}
+
+{% extends "base.html" %}
+{% from "_icons.html" import icon %}
+{% block title %}Dashboard · TaskFlow{% endblock %}
+{% block scripts %}<script src="{{ url_for('static', filename='js/dashboard.js') }}" defer></script>{% endblock %}
+{% block content %}
+{% set board_endpoint = 'pages.admin_tasks' if g.user.role == 'admin' else 'pages.tasks' %}
+{% set board_url = url_for(board_endpoint, view='board') %}
+<div class="alert alert-danger" role="alert" data-form-message hidden></div>
+<section class="dashboard" aria-labelledby="dashboard-title" data-dashboard data-endpoint="{{ dashboard_endpoint|default(url_for('dashboard_api.statistics')) }}">
+    <div class="page-heading dashboard-heading">
+        <div><span class="dashboard-kicker">{{ 'SELURUH RUANG KERJA' if g.user.role == 'admin' else 'RUANG KERJA SAYA' }}</span><h1 id="dashboard-title">Dashboard</h1><p>{{ 'Ringkasan seluruh tugas dari semua pengguna.' if g.user.role == 'admin' else 'Ringkasan tugas yang ditetapkan kepadamu.' }}</p></div>
+        <span class="dashboard-deck" aria-hidden="true"><span>{{ icon('check', 24) }}</span></span>
+        <a class="btn btn-primary d-lg-none" href="{{ url_for('pages.task_create') }}">{{ icon('plus', 17) }}Tambah Tugas</a>
+    </div>
+    {# BAGIAN | Status pemuatan dan tombol Perbarui #}
+    <div class="dashboard-toolbar">
+        <span class="dashboard-update" role="status" data-dashboard-status>Memuat statistik…</span>
+        <button type="button" class="refresh-control" data-dashboard-refresh disabled>{{ icon('refresh', 15) }}<span>Perbarui</span></button>
+    </div>
+    <div class="dashboard-error" role="alert" data-dashboard-error hidden></div>
+    <div data-dashboard-content aria-busy="true">
+        {# BAGIAN | Kartu jumlah tugas #}
+        <div class="stat-strip" aria-label="Jumlah tugas berdasarkan status">
+            {% for key, label, symbol in [('total', 'Total tugas', 'tasks'), ('to_do', 'To Do', 'clock'), ('in_progress', 'In Progress', 'progress'), ('done', 'Done', 'check')] %}
+            <a class="stat-cell stat-{{ key }}" href="{{ board_url if key == 'total' else url_for(board_endpoint, view='board', status=key) }}">
+                <span class="stat-label">{{ label }}{{ icon(symbol, 17) }}</span>
+                <strong class="stat-value" data-count="{{ key }}">—</strong>
+                <span class="stat-link">{{ 'Lihat semua tugas' if key == 'total' else 'Lihat tugas' }}{{ icon('arrow', 14) }}</span>
+            </a>
+            {% endfor %}
+        </div>
+        <div class="dashboard-panels">
+            {# BAGIAN | Komposisi status dan kondisi kosong #}
+            <section class="status-panel" aria-labelledby="composition-title">
+                <div class="panel-heading"><h2 id="composition-title">Komposisi tugas</h2><span class="panel-caption">Berdasarkan status saat ini</span></div>
+                <div data-composition hidden>
+                    <div class="completion-summary"><strong data-completion-rate>—</strong><div><span>tugas selesai</span><p data-completion-detail></p></div></div>
+                    <div class="status-track" aria-hidden="true">
+                        <span class="segment-to_do" data-segment="to_do"></span><span class="segment-in_progress" data-segment="in_progress"></span><span class="segment-done" data-segment="done"></span>
+                    </div>
+                    <div class="status-breakdown">
+                        {% for key in ['to_do', 'in_progress', 'done'] %}
+                        <a href="{{ url_for(board_endpoint, view='board', status=key) }}" class="breakdown-row"><span><i class="composition-dot dot-{{ key }}" aria-hidden="true"></i>{{ status_labels[key] }}</span><span><strong data-percentage="{{ key }}">—</strong>{{ icon('arrow', 15) }}</span></a>
+                        {% endfor %}
+                    </div>
+                </div>
+                <div class="dashboard-placeholder" data-dashboard-placeholder><span class="placeholder-chart" aria-hidden="true"></span><p>Menyiapkan ringkasan tugas.</p></div>
+                <div class="dashboard-empty" data-dashboard-empty hidden>{{ icon('tasks', 28) }}<h3>Belum ada tugas</h3><p>Tambahkan tugas pertama untuk mulai melihat ringkasannya.</p><a class="btn btn-outline-secondary" href="{{ url_for('pages.task_create') }}">{{ icon('plus', 16) }}Tambah tugas pertama</a></div>
+            </section>
+            {# BAGIAN | Ringkasan keterlambatan #}
+            <section class="overdue-panel" aria-labelledby="overdue-title">
+                <div class="panel-heading"><h2 id="overdue-title">Tugas terlambat</h2>{{ icon('calendar', 19) }}</div>
+                <div class="overdue-total"><strong data-count="overdue">—</strong><span>tugas</span></div>
+                <p class="overdue-summary" data-overdue-summary>Menunggu data statistik.</p>
+                <p class="overdue-definition">Deadline sebelum hari ini dan belum berstatus Done. Dihitung berdasarkan waktu Jakarta (WIB).</p>
+                <a class="dashboard-list-link" href="{{ url_for(board_endpoint, view='board', overdue=1) }}">Lihat tugas terlambat{{ icon('arrow', 16) }}</a>
+            </section>
+        </div>
+        {# BAGIAN | Kartu tugas terbaru dan pintasan ke Board #}
+        <section class="recent-panel" aria-labelledby="recent-title">
+            <div class="panel-heading">
+                <h2 id="recent-title">Tugas Terbaru</h2>
+                <a class="btn btn-outline-secondary btn-sm" href="{{ board_url }}">{{ icon('board', 16) }}Buka Board</a>
+            </div>
+            <p class="panel-caption" data-recent-message>Memuat tugas terbaru…</p>
+            <ul class="recent-tasks" data-recent-tasks hidden></ul>
+        </section>
+        <p class="dashboard-footnote">{{ icon('shield', 14) }}{{ 'Statistik mencakup seluruh tugas, termasuk tugas milik Admin.' if g.user.role == 'admin' else 'Hanya tugas milikmu yang masuk dalam perhitungan.' }}<span>Data terbaru diambil saat halaman dibuka atau diperbarui.</span></p>
+    </div>
+</section>
+{% endblock %}

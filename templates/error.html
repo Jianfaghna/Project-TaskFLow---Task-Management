@@ -1,0 +1,13 @@
+{# FILE | Tampilan error HTTP untuk pengguna #}
+
+{% extends "base.html" %}
+{% block title %}{{ status }} · TaskFlow{% endblock %}
+{% block content %}
+<div class="alert alert-danger" role="alert" data-form-message hidden></div>
+<section class="auth-card mx-auto text-center py-4">
+    <p class="text-secondary mb-2">{{ status }}</p>
+    <h1 class="h4">Permintaan tidak dapat diproses</h1>
+    <p class="text-secondary">{{ message }}</p>
+    <a class="btn btn-primary" href="{{ url_for('pages.index') }}">Kembali ke TaskFlow</a>
+</section>
+{% endblock %}

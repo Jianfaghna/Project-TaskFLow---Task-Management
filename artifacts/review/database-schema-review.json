@@ -1,0 +1,242 @@
+{
+  "server_version": "10.4.32-MariaDB",
+  "tables": {
+    "tasks": {
+      "columns": [
+        {
+          "name": "id",
+          "type": "INTEGER",
+          "unsigned": true,
+          "nullable": false,
+          "default": null,
+          "autoincrement": true
+        },
+        {
+          "name": "title",
+          "type": "VARCHAR(120)",
+          "unsigned": null,
+          "nullable": false,
+          "default": null,
+          "autoincrement": null
+        },
+        {
+          "name": "description",
+          "type": "TEXT",
+          "unsigned": null,
+          "nullable": true,
+          "default": null,
+          "autoincrement": null
+        },
+        {
+          "name": "status",
+          "type": "VARCHAR(20)",
+          "unsigned": null,
+          "nullable": false,
+          "default": "'to_do'",
+          "autoincrement": null
+        },
+        {
+          "name": "priority",
+          "type": "VARCHAR(10)",
+          "unsigned": null,
+          "nullable": false,
+          "default": "'medium'",
+          "autoincrement": null
+        },
+        {
+          "name": "due_date",
+          "type": "DATE",
+          "unsigned": null,
+          "nullable": true,
+          "default": null,
+          "autoincrement": null
+        },
+        {
+          "name": "owner_id",
+          "type": "INTEGER",
+          "unsigned": true,
+          "nullable": false,
+          "default": null,
+          "autoincrement": false
+        },
+        {
+          "name": "created_by_id",
+          "type": "INTEGER",
+          "unsigned": true,
+          "nullable": false,
+          "default": null,
+          "autoincrement": false
+        },
+        {
+          "name": "created_at",
+          "type": "DATETIME",
+          "unsigned": null,
+          "nullable": false,
+          "default": null,
+          "autoincrement": null
+        },
+        {
+          "name": "updated_at",
+          "type": "DATETIME",
+          "unsigned": null,
+          "nullable": false,
+          "default": null,
+          "autoincrement": null
+        }
+      ],
+      "primary_key": {
+        "constrained_columns": [
+          "id"
+        ],
+        "name": null
+      },
+      "unique_constraints": [],
+      "indexes": [
+        {
+          "name": "ix_tasks_created_by_id",
+          "column_names": [
+            "created_by_id"
+          ],
+          "unique": false
+        },
+        {
+          "name": "ix_tasks_owner_id",
+          "column_names": [
+            "owner_id"
+          ],
+          "unique": false
+        }
+      ],
+      "foreign_keys": [
+        {
+          "name": "fk_tasks_created_by_id_users",
+          "constrained_columns": [
+            "created_by_id"
+          ],
+          "referred_schema": null,
+          "referred_table": "users",
+          "referred_columns": [
+            "id"
+          ],
+          "options": {}
+        },
+        {
+          "name": "fk_tasks_owner_id_users",
+          "constrained_columns": [
+            "owner_id"
+          ],
+          "referred_schema": null,
+          "referred_table": "users",
+          "referred_columns": [
+            "id"
+          ],
+          "options": {}
+        }
+      ],
+      "check_constraints": [],
+      "table_options": {
+        "mysql_engine": "InnoDB",
+        "mysql_default charset": "utf8mb4",
+        "mysql_collate": "utf8mb4_unicode_ci"
+      }
+    },
+    "users": {
+      "columns": [
+        {
+          "name": "id",
+          "type": "INTEGER",
+          "unsigned": true,
+          "nullable": false,
+          "default": null,
+          "autoincrement": true
+        },
+        {
+          "name": "full_name",
+          "type": "VARCHAR(100)",
+          "unsigned": null,
+          "nullable": false,
+          "default": null,
+          "autoincrement": null
+        },
+        {
+          "name": "email",
+          "type": "VARCHAR(254)",
+          "unsigned": null,
+          "nullable": false,
+          "default": null,
+          "autoincrement": null
+        },
+        {
+          "name": "password_hash",
+          "type": "VARCHAR(255)",
+          "unsigned": null,
+          "nullable": false,
+          "default": null,
+          "autoincrement": null
+        },
+        {
+          "name": "role",
+          "type": "VARCHAR(10)",
+          "unsigned": null,
+          "nullable": false,
+          "default": "'member'",
+          "autoincrement": null
+        },
+        {
+          "name": "created_at",
+          "type": "DATETIME",
+          "unsigned": null,
+          "nullable": false,
+          "default": null,
+          "autoincrement": null
+        }
+      ],
+      "primary_key": {
+        "constrained_columns": [
+          "id"
+        ],
+        "name": null
+      },
+      "unique_constraints": [
+        {
+          "name": "uq_users_email",
+          "column_names": [
+            "email"
+          ],
+          "duplicates_index": "uq_users_email"
+        }
+      ],
+      "indexes": [
+        {
+          "name": "uq_users_email",
+          "column_names": [
+            "email"
+          ],
+          "unique": true,
+          "type": "UNIQUE"
+        }
+      ],
+      "foreign_keys": [],
+      "check_constraints": [],
+      "table_options": {
+        "mysql_engine": "InnoDB",
+        "mysql_default charset": "utf8mb4",
+        "mysql_collate": "utf8mb4_unicode_ci"
+      }
+    }
+  },
+  "referential_rules": [
+    {
+      "TABLE_NAME": "tasks",
+      "CONSTRAINT_NAME": "fk_tasks_created_by_id_users",
+      "DELETE_RULE": "RESTRICT",
+      "UPDATE_RULE": "RESTRICT"
+    },
+    {
+      "TABLE_NAME": "tasks",
+      "CONSTRAINT_NAME": "fk_tasks_owner_id_users",
+      "DELETE_RULE": "RESTRICT",
+      "UPDATE_RULE": "RESTRICT"
+    }
+  ]
+}

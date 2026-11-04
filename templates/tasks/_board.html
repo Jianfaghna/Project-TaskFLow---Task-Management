@@ -1,0 +1,77 @@
+{# FILE | Kolom status, kartu tugas, dan form pindah status #}
+
+{# BAGIAN | Tiga kolom status dan jumlah hasil filter #}
+<div class="list-section-heading" data-board-results tabindex="-1">
+    {{ 'Tugas terlambat' if filters.overdue else 'Hasil pencarian' if has_filters else 'Semua tugas' }}
+    <span class="count-pill" data-board-total>{{ tasks|length }}</span>
+</div>
+{% if has_filters %}
+<p class="board-empty-results" data-board-empty-results {{ 'hidden' if tasks }}>Tidak ada tugas yang cocok. Coba ubah kata kunci atau filter.</p>
+{% endif %}
+<p class="board-drag-hint" data-board-drag-hint hidden>{{ icon('grip', 16) }}Seret kartu lewat pegangan untuk memindahkan status.</p>
+<p class="visually-hidden" role="status" data-board-announcement></p>
+<template data-board-move-toast>
+    <div class="task-success-toast">
+        <span class="task-success-icon">{{ icon('check', 18) }}</span>
+        <div><span data-board-move-message></span><a class="task-toast-link" hidden></a></div>
+    </div>
+</template>
+<div class="task-board" data-task-board>
+    {% for status, name in status_labels.items() %}
+    {% set column_tasks = tasks|selectattr('status', 'equalto', status)|list %}
+    <section class="board-column" data-status="{{ status }}" aria-labelledby="board-title-{{ status }}">
+        <header class="board-column-header">
+            <h2 id="board-title-{{ status }}"><span class="status-dot" aria-hidden="true"></span>{{ name }}</h2>
+            <span class="board-column-count">{{ column_tasks|length }} tugas</span>
+        </header>
+        <div class="board-column-content">
+            {# BAGIAN | Judul, label, deadline, dan ringkasan tugas #}
+            {% for task in column_tasks %}
+            {% set completed, total = checklist_counts.get(task.id, (0, 0)) %}
+            {% set attachments = attachment_counts.get(task.id, 0) %}
+            <article class="board-task-card" data-board-card data-task-id="{{ task.id }}" data-created-at="{{ task.created_at.isoformat() }}">
+                <div class="board-task-top">
+                    <span class="task-reference">TF-{{ '%04d'|format(task.id) }}</span>
+                    <span class="board-drag-handle" data-board-drag draggable="true" aria-hidden="true" title="Seret untuk pindah status">{{ icon('grip', 18) }}</span>
+                </div>
+                <h3><a class="board-card-link" href="{{ url_for('pages.task_detail', task_id=task.id, view='board', **active_filters) }}" draggable="false">{{ task.title }}</a></h3>
+                {{ label_badges(task) }}
+                <div class="board-task-meta">
+                    {{ priority_badge(task) }}
+                    <div data-board-deadline {{ 'hidden' if not task.due_date }}>
+                        <span class="deadline-value {{ 'deadline-overdue' if task.is_overdue }}">{{ icon('calendar', 13) }}<span data-board-date>{{ task.due_date.strftime('%d/%m/%Y') if task.due_date else '' }}</span></span>
+                        <span class="overdue-label" {{ 'hidden' if not task.is_overdue }}>Terlambat</span>
+                    </div>
+                </div>
+                {% if total or attachments %}
+                <div class="board-task-meta board-task-indicators">
+                    {% if total %}<span>{{ icon('check', 15) }}<span class="visually-hidden">Checklist selesai</span> {{ completed }}/{{ total }}</span>{% endif %}
+                    {% if attachments %}<span>{{ icon('paperclip', 15) }}{{ attachments }} lampiran</span>{% endif %}
+                </div>
+                {% endif %}
+                {% if g.user.role == 'admin' %}
+                <p class="owner-cell"><span class="avatar avatar-xs" aria-hidden="true">{{ task.owner.full_name[0]|upper }}</span><span>Pemilik · {{ task.owner.full_name }}</span></p>
+                {% endif %}
+                {# BAGIAN | Pindah status lewat API tugas yang sudah ada #}
+                <details class="board-move-options" hidden>
+                    <summary aria-label="Pindah status untuk {{ task.title }}">Pindah status {{ icon('chevron-down', 14) }}</summary>
+                    <form class="board-status-form" data-board-status-form
+                          action="{{ url_for('task_api.update_task', task_id=task.id) }}" method="post">
+                        <label class="visually-hidden" for="board-status-{{ task.id }}">Status baru untuk {{ task.title }}</label>
+                        <select class="form-select" id="board-status-{{ task.id }}" name="status" required>
+                            <option value="" selected>Pilih status</option>
+                            {% for value, label in status_labels.items() %}
+                            <option value="{{ value }}" {{ 'disabled hidden' if value == status }}>{{ label }}</option>
+                            {% endfor %}
+                        </select>
+                        <button class="btn btn-outline-secondary btn-sm" type="submit">Pindah status</button>
+                    </form>
+                </details>
+                <p class="alert alert-danger board-move-error" role="alert" hidden></p>
+            </article>
+            {% endfor %}
+            <p class="board-column-empty" {{ 'hidden' if column_tasks }}>Belum ada tugas di kolom ini.</p>
+        </div>
+    </section>
+    {% endfor %}
+</div>

@@ -1,0 +1,30 @@
+{# FILE | Panel lampiran privat pada Detail Tugas #}
+<section class="detail-surface task-attachments" aria-labelledby="attachments-title"
+         data-attachments data-endpoint="{{ url_for('attachment_api.list_attachments', task_id=task.id) }}">
+    <h2 id="attachments-title" class="detail-section-title">Lampiran</h2>
+    <p class="alert alert-danger" role="alert" data-attachment-error hidden></p>
+    <p class="form-text" role="status" data-attachment-status>Memuat lampiran…</p>
+    <button type="button" class="btn btn-outline-secondary btn-sm" data-attachment-refresh hidden>Muat ulang lampiran</button>
+    <ul class="attachment-list" data-attachment-list></ul>
+    <form data-attachment-upload method="post" enctype="multipart/form-data"
+          action="{{ url_for('attachment_api.upload_attachment', task_id=task.id) }}">
+        <fieldset disabled>
+            <label for="task-attachment-file" class="form-label">Pilih file</label>
+            <div class="attachment-upload-row">
+                <input id="task-attachment-file" class="form-control" name="file" type="file"
+                       accept=".png,.jpg,.jpeg,.pdf,.xlsx" aria-describedby="task-attachment-hint" required>
+                <button class="btn btn-primary" type="submit">Unggah</button>
+            </div>
+            <p id="task-attachment-hint" class="form-text mb-0">PNG, JPG, PDF, atau XLSX. Maksimal 5 MB per file.</p>
+        </fieldset>
+    </form>
+    <template>
+        <li class="attachment-item">
+            <div><strong data-attachment-name></strong><div class="form-text" data-attachment-size></div></div>
+            <div class="attachment-actions">
+                <a class="btn btn-outline-secondary btn-sm" data-attachment-download>Unduh</a>
+                <button class="btn btn-outline-danger btn-sm" type="button" data-attachment-delete>Hapus</button>
+            </div>
+        </li>
+    </template>
+</section>

@@ -1,0 +1,90 @@
+{# FILE | Halaman detail satu tugas #}
+
+{% extends "tasks/base.html" %}
+{% from "_icons.html" import icon %}
+{% from "tasks/_macros.html" import status_badge, priority_badge, deadline, delete_button, label_badges with context %}
+{% block title %}{{ task.title }} · TaskFlow{% endblock %}
+{% block scripts %}{{ super() }}
+<script src="{{ url_for('static', filename='js/tasks/checklist.js') }}" defer></script>
+<script src="{{ url_for('static', filename='js/tasks/attachments.js') }}" defer></script>
+{% endblock %}
+{# BAGIAN | Notifikasi setelah simpan #}
+{% block notifications %}
+{% set saved = request.args.get('saved') %}
+{% if saved in ('created', 'updated') %}
+<div class="task-success-toast" role="status" data-task-success-toast>
+    <span class="task-success-icon">{{ icon('check', 18) }}</span>
+    <span>{{ 'Tugas berhasil ditambahkan.' if saved == 'created' else 'Tugas berhasil diperbarui.' }}</span>
+</div>
+{% endif %}
+{% endblock %}
+{% block content %}
+{% set list_endpoint = 'pages.admin_tasks' if g.user.role == 'admin' else 'pages.tasks' %}
+{% set from_board = board_filters is defined and board_filters is not none %}
+{% set list_url = url_for(list_endpoint, view='board', **board_filters) if from_board else url_for(list_endpoint) %}
+<a class="back-link" href="{{ list_url }}">{{ icon('back', 17) }}{{ 'Kembali ke Board' if from_board else 'Kembali ke daftar tugas' }}</a>
+{# BAGIAN | Judul dan aksi Edit atau Hapus #}
+<header class="page-heading task-detail-hero">
+    <div>
+        <span class="dashboard-kicker">TF-{{ '%04d'|format(task.id) }} / DETAIL TUGAS</span>
+        <h1 class="text-break">{{ task.title }}</h1>
+        <div class="detail-summary">
+            {{ status_badge(task) }}
+            {{ priority_badge(task) }}
+            <span class="detail-deadline{{ ' is-overdue' if task.is_overdue else ' is-unscheduled' if not task.due_date else '' }}">
+                <span class="detail-deadline-caption">Deadline</span>
+                {{ deadline(task) if task.due_date else 'Belum ditentukan' }}
+            </span>
+        </div>
+        {% if task.label_assignments %}
+        <div class="detail-label-group">
+            <span class="detail-label-caption">Label</span>
+            {{ label_badges(task) }}
+        </div>
+        {% endif %}
+    </div>
+    <div class="d-flex gap-2 flex-wrap">
+        <a class="btn btn-primary btn-sm" href="{{ url_for('pages.task_edit', task_id=task.id) }}">{{ icon('edit', 14) }}Edit Tugas</a>
+        {{ delete_button(task, url_for(list_endpoint, view='board', deleted=1, **board_filters) if from_board else url_for(list_endpoint, deleted=1)) }}
+    </div>
+</header>
+<div class="alert alert-danger" role="alert" data-form-message hidden></div>
+{# BAGIAN | Deskripsi dan informasi tugas #}
+<div class="task-detail-grid">
+    <div class="task-detail-main">
+        <section class="detail-surface detail-description" aria-labelledby="description-title">
+            <h2 id="description-title" class="detail-section-title">{{ icon('tasks', 19) }}Deskripsi tugas</h2>
+            {% set description_text, description_delta = task.description|description_content %}
+            {% if description_delta %}
+            <div class="task-description task-description-rich">{{ description_delta|rich_description }}</div>
+            {% else %}
+            <div class="task-description">{{ description_text or 'Tidak ada deskripsi.' }}</div>
+            {% endif %}
+        </section>
+        {% include 'tasks/_checklist.html' %}
+        {% include 'tasks/_attachments.html' %}
+    </div>
+    <aside class="detail-surface detail-info" aria-label="Informasi tugas">
+        {# BAGIAN | Pembaruan status tanpa membuka form edit #}
+        <form class="detail-status-form" data-task-form data-user-id="{{ g.user.id }}" data-method="PATCH"
+              action="{{ url_for('task_api.update_task', task_id=task.id) }}" method="post">
+            <input type="hidden" name="csrf_token" value="{{ csrf_token() }}">
+            <label for="detail-status" class="form-label">Ubah status</label>
+            <select id="detail-status" name="status" class="form-select" aria-describedby="status-error">
+                {% for value, label in status_labels.items() %}
+                <option value="{{ value }}" {{ 'selected' if value == task.status }}>{{ label }}</option>
+                {% endfor %}
+            </select>
+            <div id="status-error" class="invalid-feedback"></div>
+            <button type="submit" class="btn btn-primary btn-sm">Simpan status</button>
+        </form>
+        <h2 class="detail-section-title">Informasi tugas</h2>
+        <dl class="detail-metadata mb-0">
+            <dt>Pemilik tugas</dt><dd><span class="owner-cell"><span class="avatar avatar-xs" aria-hidden="true">{{ task.owner.full_name[0]|upper }}</span>{{ task.owner.full_name }}</span></dd>
+            <dt>Dibuat oleh</dt><dd>{{ task.created_by.full_name }}</dd>
+            <dt>Dibuat pada</dt><dd>{{ task.created_at|jakarta_datetime }}</dd>
+            <dt>Diperbarui</dt><dd>{{ task.updated_at|jakarta_datetime }}</dd>
+        </dl>
+    </aside>
+</div>
+{% endblock %}

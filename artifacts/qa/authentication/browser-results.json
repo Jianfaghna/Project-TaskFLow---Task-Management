@@ -1,0 +1,92 @@
+{
+  "run_id": "20261102-214833-207eda",
+  "account": "qa.browser.20261102-214833-207eda@example.com",
+  "results": [
+    {
+      "id": "AUTH-UI-001",
+      "ac": "AC-AUTH-003",
+      "scenario": "Login kosong ditolak browser",
+      "steps": "Buka Login; tekan Login tanpa mengisi field.",
+      "expected": "Browser menolak submit dan memfokuskan field wajib.",
+      "actual": "Pesan Please fill out this field; fokus Email; valueMissing=true.",
+      "status": "Pass",
+      "method": "Browser bawaan"
+    },
+    {
+      "id": "AUTH-UI-002",
+      "ac": "AC-AUTH-003",
+      "scenario": "Konfirmasi password berbeda",
+      "steps": "Isi Register dengan password dan konfirmasi berbeda; submit.",
+      "expected": "Error konfirmasi terlihat di bawah field.",
+      "actual": "Retest: pesan konfirmasi terlihat (display:block), fokus konfirmasi; registrasi tetap ditolak.",
+      "initial_status": "Fail",
+      "status": "Pass",
+      "method": "Browser bawaan",
+      "defect": "DEF-AUTH-001",
+      "evidence": "defect-auth-001-before.jpg; defect-auth-001-retest.jpg",
+      "retest": "Pass"
+    },
+    {
+      "id": "AUTH-UI-003",
+      "ac": "AC-AUTH-001",
+      "scenario": "Register valid lewat browser",
+      "steps": "Perbaiki konfirmasi; submit Register.",
+      "expected": "Akun dibuat; pindah ke Login dengan pesan sukses.",
+      "actual": "URL /login?registered=1; Registrasi berhasil. Silakan login.",
+      "status": "Pass",
+      "method": "Browser bawaan"
+    },
+    {
+      "id": "AUTH-UI-004",
+      "ac": "AC-AUTH-002",
+      "scenario": "Duplikat email lewat browser",
+      "steps": "Register ulang dengan email sama dalam huruf besar.",
+      "expected": "Tetap Register; pesan duplikat dan error Email terlihat.",
+      "actual": "Email sudah terdaftar dan error Email terlihat; fokus Email.",
+      "status": "Pass",
+      "method": "Browser bawaan"
+    },
+    {
+      "id": "AUTH-UI-005",
+      "ac": "AC-AUTH-005",
+      "scenario": "Login password salah",
+      "steps": "Masukkan akun terdaftar dan password salah; Enter.",
+      "expected": "Tetap Login dengan pesan umum.",
+      "actual": "Email atau password tidak sesuai ditampilkan; tombol dapat dipakai kembali.",
+      "status": "Pass",
+      "method": "Browser bawaan"
+    },
+    {
+      "id": "AUTH-UI-006",
+      "ac": "UI Authentication",
+      "scenario": "Lihat dan sembunyikan password",
+      "steps": "Isi password; tekan Lihat lalu Sembunyikan.",
+      "expected": "Tipe input dan aria-pressed berubah; nilai tetap.",
+      "actual": "Tipe text lalu password; aria-pressed aktif lalu nonaktif; login berikutnya memakai nilai sama.",
+      "status": "Pass",
+      "method": "Browser bawaan"
+    },
+    {
+      "id": "AUTH-UI-007",
+      "ac": "AC-AUTH-004",
+      "scenario": "Login Member berhasil melalui browser",
+      "steps": "Login dengan akun hasil Register dan password benar.",
+      "expected": "Pindah Dashboard dengan identitas Member.",
+      "actual": "Dashboard tampil dengan QA Auth Browser, role Member, dan statistik kosong.",
+      "status": "Pass",
+      "method": "Browser bawaan",
+      "evidence": "member-login-dashboard.jpg"
+    },
+    {
+      "id": "AUTH-UI-008",
+      "ac": "AC-AUTH-004",
+      "scenario": "Sesi bertahan setelah reload",
+      "steps": "Reload Dashboard setelah login.",
+      "expected": "Tetap Dashboard dan identitas Member sama.",
+      "actual": "Dashboard tetap terbuka setelah reload; QA Auth Browser masih login.",
+      "status": "Pass",
+      "method": "Browser bawaan"
+    }
+  ],
+  "limit": "Pengujian dihentikan atas arahan pengguna; Logout dan pengujian browser lainnya akan dilakukan manual oleh pengguna."
+}

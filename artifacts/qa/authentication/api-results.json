@@ -1,0 +1,311 @@
+{
+  "run_id": "20261102-214833-207eda",
+  "executed_at": "2026-11-02T14:48:34.913922+00:00",
+  "environment": "Windows; Flask asli HTTP 127.0.0.1:5000; MySQL 8.4.13 127.0.0.1:3307",
+  "accounts": [
+    {
+      "email": "qa.auth.20261102-214833-207eda@example.com",
+      "purpose": "API Authentication"
+    },
+    {
+      "email": "qa.boundary.20261102-214833-207eda@example.com",
+      "purpose": "Batas nama/password"
+    }
+  ],
+  "results": [
+    {
+      "id": "AUTH-API-001",
+      "ac": "AC-AUTH-007",
+      "scenario": "Halaman publik dan CSRF",
+      "steps": "GET /login dan /register tanpa sesi login.",
+      "expected": "HTTP 200, form dan token tersedia.",
+      "actual": "Login/Register HTTP 200; token CSRF dan no-store tersedia.",
+      "status": "Pass",
+      "method": "HTTP + MySQL"
+    },
+    {
+      "id": "AUTH-API-002",
+      "ac": "AC-AUTH-007",
+      "scenario": "Akses tanpa login",
+      "steps": "Buka Dashboard dan API terlindungi tanpa login.",
+      "expected": "Halaman redirect; API 401.",
+      "actual": "Dashboard redirect; empat API terlindungi HTTP 401.",
+      "status": "Pass",
+      "method": "HTTP + MySQL"
+    },
+    {
+      "id": "AUTH-API-003",
+      "ac": "AC-AUTH-001, BR-002",
+      "scenario": "Register valid dan normalisasi",
+      "steps": "POST data valid dengan email kapital/nama berspasi, lalu GET me.",
+      "expected": "Akun Member dibuat; tidak otomatis login; tidak ada hash pada respons.",
+      "actual": "HTTP 201; Member, nama trim, email lowercase; tidak otomatis login.",
+      "status": "Pass",
+      "method": "HTTP + MySQL"
+    },
+    {
+      "id": "AUTH-API-004",
+      "ac": "AC-AUTH-001, NFR-002",
+      "scenario": "Persistensi dan hash password",
+      "steps": "Baca akun yang diregistrasi dari MySQL dan periksa hash.",
+      "expected": "Akun tersimpan; password bukan plaintext.",
+      "actual": "Akun, role Member, timestamp, dan hash password valid tersimpan di MySQL.",
+      "status": "Pass",
+      "method": "HTTP + MySQL"
+    },
+    {
+      "id": "AUTH-API-005",
+      "ac": "AC-AUTH-002",
+      "scenario": "Email duplikat beda kapital",
+      "steps": "Register lagi dengan email yang sama dalam uppercase.",
+      "expected": "HTTP 409; tidak ada akun kedua.",
+      "actual": "HTTP 409; validasi field email tersedia",
+      "status": "Pass",
+      "method": "HTTP + MySQL"
+    },
+    {
+      "id": "AUTH-API-006",
+      "ac": "AC-AUTH-003",
+      "scenario": "Field wajib kosong",
+      "steps": "POST /api/auth/register: field wajib kosong.",
+      "expected": "HTTP 422 dengan error field; tidak membuat akun.",
+      "actual": "HTTP 422; validasi field full_name tersedia",
+      "status": "Pass",
+      "method": "HTTP + MySQL"
+    },
+    {
+      "id": "AUTH-API-007",
+      "ac": "AC-AUTH-003",
+      "scenario": "Email tidak valid",
+      "steps": "POST /api/auth/register: email tidak valid.",
+      "expected": "HTTP 422 dengan error field; tidak membuat akun.",
+      "actual": "HTTP 422; validasi field email tersedia",
+      "status": "Pass",
+      "method": "HTTP + MySQL"
+    },
+    {
+      "id": "AUTH-API-008",
+      "ac": "AC-AUTH-003",
+      "scenario": "Password 7 karakter",
+      "steps": "POST /api/auth/register: password 7 karakter.",
+      "expected": "HTTP 422 dengan error field; tidak membuat akun.",
+      "actual": "HTTP 422; validasi field password tersedia",
+      "status": "Pass",
+      "method": "HTTP + MySQL"
+    },
+    {
+      "id": "AUTH-API-009",
+      "ac": "AC-AUTH-003",
+      "scenario": "Konfirmasi password berbeda",
+      "steps": "POST /api/auth/register: konfirmasi password berbeda.",
+      "expected": "HTTP 422 dengan error field; tidak membuat akun.",
+      "actual": "HTTP 422; validasi field confirm_password tersedia",
+      "status": "Pass",
+      "method": "HTTP + MySQL"
+    },
+    {
+      "id": "AUTH-API-010",
+      "ac": "AC-AUTH-003",
+      "scenario": "Nama melebihi 100 karakter",
+      "steps": "POST /api/auth/register: nama melebihi 100 karakter.",
+      "expected": "HTTP 422 dengan error field; tidak membuat akun.",
+      "actual": "HTTP 422; validasi field full_name tersedia",
+      "status": "Pass",
+      "method": "HTTP + MySQL"
+    },
+    {
+      "id": "AUTH-API-011",
+      "ac": "AC-AUTH-003",
+      "scenario": "Tipe email bukan string",
+      "steps": "POST /api/auth/register: tipe email bukan string.",
+      "expected": "HTTP 422 dengan error field; tidak membuat akun.",
+      "actual": "HTTP 422; validasi field email tersedia",
+      "status": "Pass",
+      "method": "HTTP + MySQL"
+    },
+    {
+      "id": "AUTH-API-012",
+      "ac": "FR-RBAC-001",
+      "scenario": "Manipulasi role Admin",
+      "steps": "POST /api/auth/register: manipulasi role admin.",
+      "expected": "HTTP 422 dengan error field; tidak membuat akun.",
+      "actual": "HTTP 422; validasi field role tersedia",
+      "status": "Pass",
+      "method": "HTTP + MySQL"
+    },
+    {
+      "id": "AUTH-API-013",
+      "ac": "FR-RBAC-001",
+      "scenario": "Manipulasi ID server",
+      "steps": "POST /api/auth/register: manipulasi id server.",
+      "expected": "HTTP 422 dengan error field; tidak membuat akun.",
+      "actual": "HTTP 422; validasi field id tersedia",
+      "status": "Pass",
+      "method": "HTTP + MySQL"
+    },
+    {
+      "id": "AUTH-API-014",
+      "ac": "API Design v0.1",
+      "scenario": "JSON rusak",
+      "steps": "POST Register dengan format request tidak sesuai.",
+      "expected": "HTTP 400; request ditolak.",
+      "actual": "HTTP 400",
+      "status": "Pass",
+      "method": "HTTP + MySQL"
+    },
+    {
+      "id": "AUTH-API-015",
+      "ac": "API Design v0.1",
+      "scenario": "JSON bukan object",
+      "steps": "POST Register dengan format request tidak sesuai.",
+      "expected": "HTTP 400; request ditolak.",
+      "actual": "HTTP 400",
+      "status": "Pass",
+      "method": "HTTP + MySQL"
+    },
+    {
+      "id": "AUTH-API-016",
+      "ac": "API Design v0.1",
+      "scenario": "Content-Type bukan JSON",
+      "steps": "POST Register dengan format request tidak sesuai.",
+      "expected": "HTTP 400; request ditolak.",
+      "actual": "HTTP 400",
+      "status": "Pass",
+      "method": "HTTP + MySQL"
+    },
+    {
+      "id": "AUTH-API-017",
+      "ac": "NFR-003",
+      "scenario": "CSRF tidak dikirim",
+      "steps": "POST Register tanpa pasangan cookie/token yang sah.",
+      "expected": "HTTP 403 CSRF_FAILED.",
+      "actual": "HTTP 403",
+      "status": "Pass",
+      "method": "HTTP + MySQL"
+    },
+    {
+      "id": "AUTH-API-018",
+      "ac": "NFR-003",
+      "scenario": "CSRF salah",
+      "steps": "POST Register tanpa pasangan cookie/token yang sah.",
+      "expected": "HTTP 403 CSRF_FAILED.",
+      "actual": "HTTP 403",
+      "status": "Pass",
+      "method": "HTTP + MySQL"
+    },
+    {
+      "id": "AUTH-API-019",
+      "ac": "NFR-003",
+      "scenario": "CSRF dari sesi lain",
+      "steps": "POST Register tanpa pasangan cookie/token yang sah.",
+      "expected": "HTTP 403 CSRF_FAILED.",
+      "actual": "HTTP 403",
+      "status": "Pass",
+      "method": "HTTP + MySQL"
+    },
+    {
+      "id": "AUTH-API-020",
+      "ac": "AC-AUTH-005",
+      "scenario": "Password salah dan email tidak terdaftar",
+      "steps": "Login pada dua kondisi salah; bandingkan respons.",
+      "expected": "401; pesan tidak membedakan kredensial yang salah.",
+      "actual": "Kedua kondisi HTTP 401 dengan code/message identik.",
+      "status": "Pass",
+      "method": "HTTP + MySQL"
+    },
+    {
+      "id": "AUTH-API-021",
+      "ac": "AC-AUTH-003",
+      "scenario": "Login tanpa input",
+      "steps": "POST Login dengan object kosong.",
+      "expected": "422; validasi email/password.",
+      "actual": "HTTP 422; validasi field password tersedia",
+      "status": "Pass",
+      "method": "HTTP + MySQL"
+    },
+    {
+      "id": "AUTH-API-022",
+      "ac": "AC-AUTH-004",
+      "scenario": "Login Member berhasil",
+      "steps": "Login dengan email uppercase dan password benar, buka Dashboard.",
+      "expected": "200; sesi baru, CSRF baru, akses Dashboard.",
+      "actual": "HTTP 200; Dashboard terbuka; CSRF berganti; cookie HttpOnly/SameSite=Lax.",
+      "status": "Pass",
+      "method": "HTTP + MySQL"
+    },
+    {
+      "id": "AUTH-API-023",
+      "ac": "AC-AUTH-004",
+      "scenario": "Sesi bertahan pada request berikutnya",
+      "steps": "GET /api/auth/me dengan cookie login.",
+      "expected": "200 dengan identitas Member yang benar.",
+      "actual": "HTTP 200; identitas akun sesuai; sesi dipertahankan.",
+      "status": "Pass",
+      "method": "HTTP + MySQL"
+    },
+    {
+      "id": "AUTH-API-024",
+      "ac": "NFR-003",
+      "scenario": "Token sebelum login tidak berlaku",
+      "steps": "POST Logout dengan token dari sesi anonim sebelumnya.",
+      "expected": "403; sesi login tetap aktif.",
+      "actual": "HTTP 403",
+      "status": "Pass",
+      "method": "HTTP + MySQL"
+    },
+    {
+      "id": "AUTH-API-025",
+      "ac": "FR-RBAC-001",
+      "scenario": "Member tidak bisa membuka endpoint Admin",
+      "steps": "GET /api/users setelah login Member.",
+      "expected": "HTTP 403.",
+      "actual": "HTTP 403",
+      "status": "Pass",
+      "method": "HTTP + MySQL"
+    },
+    {
+      "id": "AUTH-API-026",
+      "ac": "AC-AUTH-006",
+      "scenario": "Logout mengakhiri sesi browser",
+      "steps": "Logout menggunakan token terbaru, lalu buka me/Dashboard.",
+      "expected": "200 lalu 401/redirect; tidak dapat mengakses Dashboard.",
+      "actual": "Logout 200; me 401; Dashboard redirect Login.",
+      "status": "Pass",
+      "method": "HTTP + MySQL"
+    },
+    {
+      "id": "AUTH-API-027",
+      "ac": "AC-AUTH-003",
+      "scenario": "Batas valid nama/password",
+      "steps": "Register akun baru dengan nama 100 karakter dan password 8 karakter.",
+      "expected": "HTTP 201; batas valid diterima.",
+      "actual": "HTTP 201 pada nama 100 karakter dan password tepat 8 karakter.",
+      "status": "Pass",
+      "method": "HTTP + MySQL"
+    },
+    {
+      "id": "AUTH-API-028",
+      "ac": "AC-AUTH-004, FR-RBAC-001",
+      "scenario": "Login akun Admin awal",
+      "steps": "Login menggunakan kredensial lokal tanpa mengekspornya ke laporan.",
+      "expected": "Role Admin, akses diizinkan, logout berhasil.",
+      "actual": "Login Admin, akses Dashboard/daftar pengguna, dan Logout berhasil.",
+      "status": "Pass",
+      "method": "HTTP + MySQL"
+    },
+    {
+      "id": "AUTH-API-029",
+      "ac": "AC-AUTH-002",
+      "scenario": "Tidak ada akun duplikat di database",
+      "steps": "Hitung pengguna untuk email utama setelah seluruh request invalid.",
+      "expected": "Tepat satu akun.",
+      "actual": "MySQL berisi tepat satu akun untuk email yang diuji duplikat.",
+      "status": "Pass",
+      "method": "HTTP + MySQL"
+    }
+  ],
+  "created_user_ids": [
+    2,
+    3
+  ]
+}

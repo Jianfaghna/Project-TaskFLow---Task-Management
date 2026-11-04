@@ -1,0 +1,38 @@
+{# FILE | Komponen tugas yang dipakai ulang #}
+
+{% from "_icons.html" import icon %}
+{# BAGIAN | Badge status dan prioritas #}
+{% macro status_badge(task) -%}
+<span class="status-pill status-{{ task.status }}"><span class="status-dot"></span>{{ status_labels[task.status] }}</span>
+{%- endmacro %}
+
+{% macro priority_badge(task) -%}
+<span class="priority-pill priority-{{ task.priority }}"><span class="status-dot"></span>{{ priority_labels[task.priority] }}</span>
+{%- endmacro %}
+
+{# BAGIAN | Deadline dan indikator terlambat #}
+{% macro deadline(task) -%}
+{% if task.due_date %}
+<span class="deadline-value {{ 'deadline-overdue' if task.is_overdue }}">{{ icon('calendar', 13) }}{{ task.due_date.strftime('%d/%m/%Y') }}</span>
+{% if task.is_overdue %}<span class="overdue-label">Terlambat</span>{% endif %}
+{% else %}<span class="deadline-value">—</span><span class="visually-hidden">Tanpa deadline</span>{% endif %}
+{%- endmacro %}
+
+{# BAGIAN | Badge kategori tugas #}
+{% macro label_badges(task) -%}
+{% if task.label_assignments %}
+<div class="task-labels" aria-label="Label tugas">
+    {% for label in task.label_assignments %}
+    <span class="task-label label-color-{{ label.color or legacy_label_colors.get(label.label_key, 'blue') }}">{{ label.name or task_labels.get(label.label_key, label.label_key) }}</span>
+    {% endfor %}
+</div>
+{% endif %}
+{%- endmacro %}
+
+{# BAGIAN | Tombol pemicu konfirmasi hapus #}
+{% macro delete_button(task, return_url) -%}
+<button type="button" class="btn btn-outline-danger btn-sm" data-task-delete
+        data-endpoint="{{ url_for('task_api.delete_task', task_id=task.id) }}"
+        data-title="{{ task.title }}" data-return-url="{{ return_url }}"
+        aria-label="Hapus tugas {{ task.title }}">{{ icon('trash', 14) }}Hapus</button>
+{%- endmacro %}

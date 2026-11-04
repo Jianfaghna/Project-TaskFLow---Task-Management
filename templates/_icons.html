@@ -1,0 +1,49 @@
+{# FILE | Makro ikon SVG dan logo TaskFlow #}
+
+{# BAGIAN | Ikon berdasarkan nama #}
+{% macro icon(name, size=20) -%}
+<svg class="icon" width="{{ size }}" height="{{ size }}" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true" focusable="false">
+{% if name == 'grid' %}<rect x="3" y="3" width="7" height="7" rx="2"/><rect x="14" y="3" width="7" height="7" rx="2"/><rect x="3" y="14" width="7" height="7" rx="2"/><rect x="14" y="14" width="7" height="7" rx="2"/>
+{% elif name == 'tasks' %}<rect x="4" y="4" width="16" height="17" rx="3"/><path d="M9 3h6v3H9zM8 11l1 1 2-2m2 1h3m-8 6 1 1 2-2m2 1h3"/>
+{% elif name == 'plus' %}<path d="M12 5v14M5 12h14"/>
+{% elif name == 'arrow' %}<path d="M5 12h14m-5-5 5 5-5 5"/>
+{% elif name == 'back' %}<path d="M19 12H5m5-5-5 5 5 5"/>
+{% elif name == 'logout' %}<path d="M9 4H5v16h4m5-13 5 5-5 5m-6-5h11"/>
+{% elif name == 'search' %}<circle cx="10.5" cy="10.5" r="6.5"/><path d="m16 16 4 4"/>
+{% elif name == 'filter' %}<path d="M4 7h16M7 12h10m-7 5h4"/>
+{% elif name == 'calendar' %}<rect x="3" y="5" width="18" height="16" rx="3"/><path d="M7 3v4m10-4v4M3 10h18m-14 5h3"/>
+{% elif name == 'check' %}<path d="m5 12 4 4L19 6"/>
+{% elif name == 'edit' %}<path d="m15 5 4 4M4 20l5-1L20 8a2.8 2.8 0 0 0-4-4L5 15z"/>
+{% elif name == 'trash' %}<path d="M3 6h18M9 6V3h6v3M5 6l1 15h12l1-15M10 10v7m4-7v7"/>
+{% elif name == 'menu' %}<path d="M4 6h16M4 12h16M4 18h16"/>
+{% elif name == 'text-style' %}<path d="M4 6h16M12 6v13m-3 0h6M4 6v3m16-3v3"/>
+{% elif name == 'list' %}<path d="M9 6h11M9 12h11M9 18h11M4 6h.01M4 12h.01M4 18h.01"/>
+{% elif name == 'board' %}<rect x="3" y="4" width="18" height="16" rx="2"/><path d="M9 4v16m6-16v16"/>
+{% elif name == 'paperclip' %}<path d="m8 13 6.5-6.5a2.2 2.2 0 0 1 3 3.2l-8 8a4 4 0 0 1-5.7-5.7l8.5-8.5a5.5 5.5 0 0 1 7.8 7.8l-7.8 7.8"/>
+{% elif name == 'close' %}<path d="m6 6 12 12M6 18 18 6"/>
+{% elif name == 'chevron-down' %}<path d="m6 9 6 6 6-6"/>
+{% elif name == 'grip' %}<path d="M9 5h.01M15 5h.01M9 12h.01M15 12h.01M9 19h.01M15 19h.01" stroke-width="3"/>
+{% elif name == 'eye' %}<path d="M2 12s3.6-6 10-6 10 6 10 6-3.6 6-10 6-10-6-10-6Z"/><circle cx="12" cy="12" r="2.5"/>
+{% elif name == 'eye-off' %}<path d="m3 3 18 18M10 6.2c.7-.1 1.3-.2 2-.2 6.4 0 10 6 10 6a15 15 0 0 1-3 3.3M6.4 7.7A17 17 0 0 0 2 12s3.6 6 10 6c1.4 0 2.7-.3 3.8-.8"/>
+{% elif name == 'user' %}<circle cx="12" cy="8" r="4"/><path d="M4 21v-2a8 8 0 0 1 16 0v2"/>
+{% elif name == 'shield' %}<path d="m12 3 8 3v6c0 5-8 9-8 9s-8-4-8-9V6zM8 12l3 3 5-6"/>
+{% elif name == 'spark' %}<path d="m12 3 2.5 6.5L21 12l-6.5 2.5L12 21l-2.5-6.5L3 12l6.5-2.5z"/>
+{% elif name == 'clock' %}<circle cx="12" cy="12" r="9"/><path d="M12 7v5l3 2"/>
+{% elif name == 'refresh' %}<path d="M20 7v5h-5M4 17v-5h5M6 7a7 7 0 0 1 12-1l2 6M4 12l2 6a7 7 0 0 0 12-1"/>
+{% elif name == 'progress' %}<circle cx="12" cy="12" r="9" stroke-dasharray="4 4"/><path d="M12 7v5l3 2"/>
+{% endif %}
+</svg>
+{%- endmacro %}
+
+{# BAGIAN | Kontrol visibilitas untuk kolom password #}
+{% macro password_toggle(field_id, label) -%}
+<button class="password-toggle" type="button" data-password-toggle="{{ field_id }}"
+        aria-controls="{{ field_id }}" aria-pressed="false" aria-label="{{ label }}">
+    {{ icon('eye', 19) }}{{ icon('eye-off', 19) }}
+</button>
+{%- endmacro %}
+
+{# BAGIAN | Identitas TaskFlow #}
+{% macro brand() -%}
+<span class="brand-mark" aria-hidden="true"><svg width="23" height="23" viewBox="0 0 24 24" fill="none"><rect x="3" y="4" width="5" height="16" rx="1.8" fill="currentColor"/><rect x="10" y="4" width="5" height="11" rx="1.8" fill="currentColor" opacity=".8"/><rect x="17" y="4" width="4" height="7" rx="1.8" fill="currentColor" opacity=".55"/></svg></span><span>Task<span class="brand-flow">Flow</span><span class="brand-period">.</span></span>
+{%- endmacro %}

@@ -1,0 +1,20 @@
+{# FILE | Panel langkah dan progres checklist pada Detail Tugas #}
+<section class="detail-surface task-checklist" aria-labelledby="checklist-title"
+         data-checklist data-endpoint="{{ url_for('task_api.list_checklist', task_id=task.id) }}">
+    <div class="checklist-heading">
+        <h2 id="checklist-title" class="detail-section-title">{{ icon('check', 19) }}Checklist</h2>
+        <span role="status" data-checklist-progress>Memuat checklist…</span>
+    </div>
+    <progress value="0" max="1" aria-label="Progres checklist" hidden></progress>
+    <p class="alert alert-danger" role="alert" data-checklist-error hidden></p>
+    <button type="button" class="btn btn-outline-secondary btn-sm" data-checklist-retry hidden>Coba lagi</button>
+    <p class="checklist-empty" data-checklist-empty hidden>Belum ada langkah. Tambahkan langkah melalui <a href="{{ url_for('pages.task_edit', task_id=task.id) }}">Edit Tugas</a>.</p>
+    <fieldset disabled>
+        <ul class="checklist-items" data-checklist-items></ul>
+    </fieldset>
+    <template>
+        <li class="checklist-item">
+            <label><input type="checkbox" class="form-check-input"><span></span></label>
+        </li>
+    </template>
+</section>

@@ -1,0 +1,92 @@
+{# FILE | Daftar tugas sesuai role dan filter #}
+
+{% extends "tasks/base.html" %}
+{% from "_icons.html" import icon %}
+{% from "tasks/_macros.html" import status_badge, priority_badge, deadline, delete_button, label_badges with context %}
+{% block title %}{{ 'Kelola Tugas' if admin_view else 'Daftar Tugas' }} · TaskFlow{% endblock %}
+{% block scripts %}{{ super() }}
+{% if board_view %}<script src="{{ url_for('static', filename='js/tasks/board.js') }}" defer></script>{% endif %}
+<script src="{{ url_for('static', filename='js/tasks/filters.js') }}" defer></script>
+{% endblock %}
+{% block content %}
+{% set list_endpoint = 'pages.admin_tasks' if admin_view else 'pages.tasks' %}
+{% set active_filters = dict(filters.items()|selectattr('1')) %}
+<div class="page-heading {{ 'task-board-heading' if board_view }}">
+    <div>
+        <span class="eyebrow">RENCANA JADI LANGKAH NYATA</span>
+        <h1>{{ 'Kelola Tugas' if admin_view else 'Tugas Saya' if g.user.role == 'member' else 'Daftar Tugas' }}</h1>
+        <p>{{ 'Semua tugas, satu tempat untuk menjaga progres.' if g.user.role == 'admin' else 'Atur prioritas dan fokus pada langkah berikutnya.' }}</p>
+    </div>
+    <a class="btn btn-primary d-lg-none" href="{{ url_for('pages.task_create') }}">{{ icon('plus', 17) }}Tambah Tugas</a>
+</div>
+<p class="visually-hidden" role="status" data-task-filter-status></p>
+<div class="alert alert-danger" role="alert" data-task-filter-error hidden>
+    Hasil filter gagal dimuat. Hasil sebelumnya masih tersedia.
+    <button class="btn btn-outline-secondary btn-sm ms-1" type="button" data-task-filter-retry>Coba lagi</button>
+</div>
+<div data-task-list-region>
+<div class="alert alert-danger" role="alert" data-form-message hidden></div>
+{% if request.args.get('deleted') == '1' %}<div class="alert alert-success" role="status">Tugas berhasil dihapus.</div>{% endif %}
+<nav class="task-view-switch" aria-label="Tampilan tugas">
+    <a href="{{ url_for(list_endpoint, view='board', **active_filters) }}" {% if board_view %}aria-current="page"{% endif %}>{{ icon('board', 16) }}Board</a>
+    <a href="{{ url_for(list_endpoint, **active_filters) }}" {% if not board_view %}aria-current="page"{% endif %}>{{ icon('menu', 16) }}Daftar</a>
+</nav>
+{# BAGIAN | Pencarian judul dan filter #}
+{% set has_filters = active_filters|length > 0 %}
+{% include "tasks/_filters.html" %}
+{% if errors %}
+<p class="alert alert-danger" role="alert">Periksa kembali nilai filter.</p>
+{% elif board_view %}
+{% include "tasks/_board.html" %}
+{% elif tasks %}
+<div class="list-section-heading">{{ 'Tugas terlambat' if filters.overdue else 'Hasil pencarian' if has_filters else 'Semua tugas' }} <span class="count-pill">{{ tasks|length }}</span><span class="visually-hidden">{{ tasks|length }} tugas ditemukan.</span></div>
+{# BAGIAN | Tabel untuk desktop #}
+<div class="table-card desktop-task-table">
+    <div class="table-responsive">
+        <table class="table align-middle mb-0">
+            <caption class="visually-hidden">Daftar tugas sesuai hak akses dan filter</caption>
+            <thead class="table-light"><tr>
+                <th scope="col">Judul</th><th scope="col">Status</th><th scope="col">Prioritas</th>
+                <th scope="col">Deadline</th>{% if g.user.role == 'admin' %}<th scope="col">Pemilik</th>{% endif %}<th scope="col">Aksi</th>
+            </tr></thead>
+            <tbody>
+            {% for task in tasks %}<tr data-status="{{ task.status }}">
+                <td class="task-title-cell"><a href="{{ url_for('pages.task_detail', task_id=task.id) }}">{{ task.title }}</a><span class="task-reference">TF-{{ '%04d'|format(task.id) }}</span>{{ label_badges(task) }}</td>
+                <td>{{ status_badge(task) }}</td><td>{{ priority_badge(task) }}</td><td>{{ deadline(task) }}</td>
+                {% if g.user.role == 'admin' %}<td><span class="owner-cell"><span class="avatar avatar-xs" aria-hidden="true">{{ task.owner.full_name[0]|upper }}</span>{{ task.owner.full_name }}</span></td>{% endif %}
+                <td><div class="d-flex gap-1 row-actions">
+                    <a class="btn btn-outline-secondary btn-sm" href="{{ url_for('pages.task_edit', task_id=task.id) }}" aria-label="Edit tugas {{ task.title }}">{{ icon('edit', 14) }}Edit</a>
+                    {{ delete_button(task, url_for('pages.admin_tasks' if admin_view else 'pages.tasks', deleted=1)) }}
+                </div></td>
+            </tr>{% endfor %}
+            </tbody>
+        </table>
+    </div>
+</div>
+{# BAGIAN | Kartu untuk mobile #}
+<div class="mobile-task-list">
+    {% for task in tasks %}
+    <article class="mobile-task-card" data-status="{{ task.status }}">
+        <div class="mobile-task-heading"><span class="task-reference">TF-{{ '%04d'|format(task.id) }}</span>{{ status_badge(task) }}</div>
+        <h2><a href="{{ url_for('pages.task_detail', task_id=task.id) }}">{{ task.title }}</a></h2>
+        {{ label_badges(task) }}
+        <div class="mobile-task-meta">{{ priority_badge(task) }}<div>{{ deadline(task) }}</div></div>
+        {% if g.user.role == 'admin' %}<div class="owner-cell mt-3"><span class="avatar avatar-xs" aria-hidden="true">{{ task.owner.full_name[0]|upper }}</span>{{ task.owner.full_name }}</div>{% endif %}
+        <div class="mobile-task-actions"><a class="btn btn-outline-secondary btn-sm" href="{{ url_for('pages.task_edit', task_id=task.id) }}" aria-label="Edit tugas {{ task.title }}">{{ icon('edit', 14) }}Edit</a>{{ delete_button(task, url_for('pages.admin_tasks' if admin_view else 'pages.tasks', deleted=1)) }}</div>
+    </article>
+    {% endfor %}
+</div>
+{% else %}
+{# BAGIAN | Kondisi daftar kosong atau hasil tidak ditemukan #}
+<div class="empty-state">
+    <span class="empty-symbol">{{ icon('search' if has_filters else 'tasks', 28) }}</span>
+    {% if has_filters %}
+    <h2>{{ 'Tidak ada tugas terlambat yang cocok' if filters.overdue else 'Tidak ada tugas yang cocok' }}</h2><p class="mb-0">Coba ubah kata kunci atau filter.</p>
+    {% else %}
+    <h2>Belum ada tugas</h2><p>Awali progresmu dengan satu tugas pertama.</p>
+    <div><a class="btn btn-primary" href="{{ url_for('pages.task_create') }}">{{ icon('plus', 17) }}Tambah Tugas</a></div>
+    {% endif %}
+</div>
+{% endif %}
+</div>
+{% endblock %}
