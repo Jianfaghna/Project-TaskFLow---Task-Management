@@ -5,13 +5,13 @@
 {% from "tasks/_macros.html" import status_badge, priority_badge, deadline, delete_button, label_badges with context %}
 {% block title %}{{ 'Kelola Tugas' if admin_view else 'Daftar Tugas' }} · TaskFlow{% endblock %}
 {% block scripts %}{{ super() }}
-{% if board_view %}<script src="{{ url_for('static', filename='js/tasks/board.js') }}" defer></script>{% endif %}
+<script src="{{ url_for('static', filename='js/tasks/board.js') }}" defer></script>
 <script src="{{ url_for('static', filename='js/tasks/filters.js') }}" defer></script>
 {% endblock %}
 {% block content %}
 {% set list_endpoint = 'pages.admin_tasks' if admin_view else 'pages.tasks' %}
 {% set active_filters = dict(filters.items()|selectattr('1')) %}
-<div class="page-heading {{ 'task-board-heading' if board_view }}">
+<div class="page-heading task-board-heading">
     <div>
         <span class="eyebrow">RENCANA JADI LANGKAH NYATA</span>
         <h1>{{ 'Kelola Tugas' if admin_view else 'Tugas Saya' if g.user.role == 'member' else 'Daftar Tugas' }}</h1>
@@ -21,16 +21,17 @@
 </div>
 <p class="visually-hidden" role="status" data-task-filter-status></p>
 <div class="alert alert-danger" role="alert" data-task-filter-error hidden>
-    Hasil filter gagal dimuat. Hasil sebelumnya masih tersedia.
+    Tampilan tugas gagal dimuat. Kamu masih bisa melihat hasil sebelumnya.
     <button class="btn btn-outline-secondary btn-sm ms-1" type="button" data-task-filter-retry>Coba lagi</button>
 </div>
-<div data-task-list-region>
+<div data-task-list-region="{{ 'board' if board_view else 'list' }}">
 <div class="alert alert-danger" role="alert" data-form-message hidden></div>
 {% if request.args.get('deleted') == '1' %}<div class="alert alert-success" role="status">Tugas berhasil dihapus.</div>{% endif %}
 <nav class="task-view-switch" aria-label="Tampilan tugas">
-    <a href="{{ url_for(list_endpoint, view='board', **active_filters) }}" {% if board_view %}aria-current="page"{% endif %}>{{ icon('board', 16) }}Board</a>
-    <a href="{{ url_for(list_endpoint, **active_filters) }}" {% if not board_view %}aria-current="page"{% endif %}>{{ icon('menu', 16) }}Daftar</a>
+    <a id="task-view-board" data-task-view-link href="{{ url_for(list_endpoint, view='board', **active_filters) }}" {% if board_view %}aria-current="page"{% endif %}>{{ icon('board', 16) }}Board</a>
+    <a id="task-view-list" data-task-view-link href="{{ url_for(list_endpoint, **active_filters) }}" {% if not board_view %}aria-current="page"{% endif %}>{{ icon('menu', 16) }}Daftar</a>
 </nav>
+<div data-task-view-content>
 {# BAGIAN | Pencarian judul dan filter #}
 {% set has_filters = active_filters|length > 0 %}
 {% include "tasks/_filters.html" %}
@@ -88,5 +89,6 @@
     {% endif %}
 </div>
 {% endif %}
+</div>
 </div>
 {% endblock %}

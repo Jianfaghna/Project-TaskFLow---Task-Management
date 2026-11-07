@@ -85,6 +85,11 @@
             if (dialog) dialog.querySelector("[data-delete-title]").textContent = title;
             return confirmAction(dialog, `Hapus tugas “${title}”? Tindakan ini tidak dapat dibatalkan.`);
         },
+        confirmAttachmentDelete(filename) {
+            const dialog = document.getElementById("delete-attachment-dialog");
+            if (dialog && !dialog.open) dialog.querySelector("[data-delete-attachment-name]").textContent = filename;
+            return confirmAction(dialog, `Hapus lampiran “${filename}”? Tindakan ini tidak dapat dibatalkan.`);
+        },
         confirmLogout() {
             return confirmAction(document.getElementById("logout-dialog"), "Keluar dari TaskFlow?");
         },

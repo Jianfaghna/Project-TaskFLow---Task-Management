@@ -6,8 +6,9 @@
     if (!panel) return;
     const endpoint = panel.dataset.endpoint;
     const form = panel.querySelector("[data-attachment-upload]");
-    const input = form.elements.namedItem("file");
-    const fieldset = form.querySelector("fieldset");
+    const input = form?.elements.namedItem("file");
+    const fieldset = form?.querySelector("fieldset");
+    const saveTask = document.getElementById("save-edited-task");
     const list = panel.querySelector("[data-attachment-list]");
     const template = panel.querySelector("template");
     const status = panel.querySelector("[data-attachment-status]");
@@ -19,9 +20,12 @@
 
     // BAGIAN | Respons dan pemulihan jika hasil permintaan belum pasti
     async function run(url, method, payload, done) {
-        if (pending) return;
+        const changesAttachment = method !== "GET";
+        const deleting = method === "DELETE";
+        if (pending || (changesAttachment && saveTask?.disabled)) return;
         pending = true;
-        fieldset.disabled = true;
+        if (changesAttachment && saveTask) saveTask.disabled = true;
+        if (fieldset) fieldset.disabled = true;
         refresh.disabled = true;
         panel.setAttribute("aria-busy", "true");
         error.hidden = true;
@@ -29,10 +33,11 @@
         let succeeded = false;
         if (method === "GET") status.textContent = "Memuat lampiran…";
         if (method === "POST") status.textContent = "Mengunggah lampiran…";
+        if (deleting) status.textContent = "Menghapus lampiran…";
         try {
             const { response, result } = await requestJSON(url, method, payload);
             if (response.status === 401) {
-                error.textContent = "Sesi berakhir. Masuk kembali sebelum mengelola lampiran.";
+                error.textContent = "Sesi berakhir. Masuk kembali untuk mengakses lampiran.";
                 const login = document.createElement("a");
                 login.href = "/login";
                 login.textContent = " Buka Login";
@@ -40,11 +45,15 @@
                 error.hidden = false;
                 return;
             }
-            if (!response.ok || (response.status !== 204 && !result?.success)) {
-                error.textContent = result?.error?.message || "Lampiran gagal diproses. Coba lagi.";
+            const failed = deleting ? response.status !== 204 : !response.ok || !result?.success;
+            if (failed) {
+                const needsRefresh = response.status >= 500 || (deleting && (response.status === 404 || response.ok));
+                error.textContent = deleting && needsRefresh
+                    ? "Muat ulang daftar lampiran untuk memastikan apakah file masih tersedia."
+                    : result?.error?.message || (deleting ? "Lampiran gagal dihapus. Coba lagi." : "Lampiran gagal diproses. Coba lagi.");
                 error.hidden = false;
-                if (!loaded || response.status >= 500) refresh.hidden = false;
-                if (response.status >= 500) loaded = false;
+                if (needsRefresh) loaded = false;
+                if (!loaded) refresh.hidden = false;
                 return;
             }
             done(result?.data);
@@ -57,9 +66,11 @@
         } finally {
             pending = false;
             if (!succeeded) status.textContent = method === "GET" ? "Lampiran belum tersedia." : previousStatus;
-            fieldset.disabled = !loaded;
+            if (fieldset) fieldset.disabled = !loaded;
+            if (changesAttachment && saveTask) saveTask.disabled = false;
             refresh.disabled = false;
             panel.removeAttribute("aria-busy");
+            if (deleting) (succeeded ? status : error).focus();
         }
     }
 
@@ -73,14 +84,18 @@
         row.querySelector("[data-attachment-size]").textContent = `${ext} · ${size}`;
         row.querySelector("[data-attachment-download]").href = item.download_url;
         const remove = row.querySelector("[data-attachment-delete]");
-        remove.setAttribute("aria-label", `Hapus lampiran ${item.filename}`);
-        remove.addEventListener("click", () => {
-            if (pending || !loaded || !window.confirm("Hapus lampiran ini?")) return;
-            run(item.delete_url, "DELETE", undefined, () => {
-                row.remove();
-                status.textContent = list.children.length ? "Lampiran dihapus." : "Lampiran dihapus. Belum ada lampiran.";
+        if (remove) {
+            remove.setAttribute("aria-label", `Hapus lampiran ${item.filename}`);
+            remove.addEventListener("click", async () => {
+                if (pending || !loaded || saveTask?.disabled) return;
+                const confirmed = await window.TaskFlowUI.confirmAttachmentDelete(item.filename);
+                if (!confirmed || !loaded || !row.isConnected) return;
+                run(item.delete_url, "DELETE", undefined, () => {
+                    row.remove();
+                    status.textContent = list.children.length ? "Lampiran dihapus." : "Lampiran dihapus. Belum ada lampiran.";
+                });
             });
-        });
+        }
         if (prepend) list.prepend(row);
         else list.append(row);
     }
@@ -95,7 +110,7 @@
         });
     }
 
-    form.addEventListener("submit", event => {
+    form?.addEventListener("submit", event => {
         event.preventDefault();
         if (!loaded || pending) return;
         if (input.files[0]?.size > 5 * 1024 * 1024) {

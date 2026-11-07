@@ -1,11 +1,23 @@
-{# FILE | Panel lampiran privat pada Detail Tugas #}
-<section class="detail-surface task-attachments" aria-labelledby="attachments-title"
+{# FILE | Daftar lampiran privat di Detail dan pengelola lampiran di Edit #}
+{% from "_icons.html" import icon %}
+<section class="detail-surface task-attachments{{ ' task-attachment-manager' if manage_attachments }}"
+         {% if manage_attachments %}id="kelola-lampiran"{% endif %} aria-labelledby="attachments-title"
          data-attachments data-endpoint="{{ url_for('attachment_api.list_attachments', task_id=task.id) }}">
-    <h2 id="attachments-title" class="detail-section-title">Lampiran</h2>
-    <p class="alert alert-danger" role="alert" data-attachment-error hidden></p>
-    <p class="form-text" role="status" data-attachment-status>Memuat lampiran…</p>
+    <div class="attachment-heading">
+        <h2 id="attachments-title" class="detail-section-title">{{ icon('paperclip', 18) }}{{ 'Kelola lampiran' if manage_attachments else 'Lampiran' }}</h2>
+        {% if not manage_attachments %}
+        <a class="btn btn-outline-secondary btn-sm"
+           href="{{ url_for('pages.task_edit', task_id=task.id, _anchor='kelola-lampiran') }}">{{ icon('edit', 14) }}Kelola lampiran</a>
+        {% endif %}
+    </div>
+    {% if manage_attachments %}
+    <p class="form-text">Unggah dan hapus lampiran langsung tersimpan. Untuk perubahan isi atau status tugas, klik Simpan Tugas.</p>
+    {% endif %}
+    <p class="alert alert-danger" role="alert" tabindex="-1" data-attachment-error hidden></p>
+    <p class="form-text" role="status" tabindex="-1" data-attachment-status>Memuat lampiran…</p>
     <button type="button" class="btn btn-outline-secondary btn-sm" data-attachment-refresh hidden>Muat ulang lampiran</button>
     <ul class="attachment-list" data-attachment-list></ul>
+    {% if manage_attachments %}
     <form data-attachment-upload method="post" enctype="multipart/form-data"
           action="{{ url_for('attachment_api.upload_attachment', task_id=task.id) }}">
         <fieldset disabled>
@@ -18,13 +30,32 @@
             <p id="task-attachment-hint" class="form-text mb-0">PNG, JPG, PDF, atau XLSX. Maksimal 5 MB per file.</p>
         </fieldset>
     </form>
+    {% endif %}
     <template>
         <li class="attachment-item">
             <div><strong data-attachment-name></strong><div class="form-text" data-attachment-size></div></div>
             <div class="attachment-actions">
                 <a class="btn btn-outline-secondary btn-sm" data-attachment-download>Unduh</a>
+                {% if manage_attachments %}
                 <button class="btn btn-outline-danger btn-sm" type="button" data-attachment-delete>Hapus</button>
+                {% endif %}
             </div>
         </li>
     </template>
+    {# BAGIAN | Konfirmasi penghapusan file yang dipilih #}
+    {% if manage_attachments %}
+    <dialog id="delete-attachment-dialog" class="confirm-dialog" aria-labelledby="delete-attachment-title"
+            aria-describedby="delete-attachment-file delete-attachment-description">
+        <form method="dialog">
+            <span class="dialog-symbol" aria-hidden="true">{{ icon('trash', 26) }}</span>
+            <h2 id="delete-attachment-title">Hapus lampiran ini?</h2>
+            <p id="delete-attachment-file"><strong data-delete-attachment-name></strong></p>
+            <p id="delete-attachment-description">File akan dihapus dari tugas. Tindakan ini tidak dapat dibatalkan.</p>
+            <div class="dialog-actions">
+                <button class="btn btn-outline-secondary" value="cancel" autofocus>Batal</button>
+                <button class="btn btn-danger" value="confirm">Hapus lampiran</button>
+            </div>
+        </form>
+    </dialog>
+    {% endif %}
 </section>

@@ -9,6 +9,7 @@
 <script src="{{ url_for('static', filename='js/tasks/label-editor.js') }}" defer></script>
 <script src="{{ url_for('static', filename='vendor/quill/quill.js') }}" defer></script>
 <script src="{{ url_for('static', filename='js/tasks/description-editor.js') }}" defer></script>
+{% if task %}<script src="{{ url_for('static', filename='js/tasks/attachments.js') }}" defer></script>{% endif %}
 {% endblock %}
 {% macro label_row(name='', selected='blue') %}
 <div class="label-editor-row">
@@ -25,9 +26,17 @@
     </div>
 </div>
 {% endmacro %}
+{# BAGIAN | Aksi utama tambah dan edit tugas #}
+{% macro task_footer(return_url, editing=false) %}
+<div class="form-footer">
+    <a class="btn btn-outline-secondary" href="{{ return_url }}">Batal</a>
+    <button type="submit" class="btn btn-primary"{% if editing %} id="save-edited-task" form="task-edit-form"{% endif %}>Simpan Tugas</button>
+</div>
+{% endmacro %}
 {% block content %}
+{% set return_url = url_for('pages.task_detail', task_id=task.id) if task else url_for('pages.admin_tasks' if g.user.role == 'admin' else 'pages.tasks') %}
 <section class="task-form-card mx-auto" aria-labelledby="task-form-title">
-    <a href="{{ url_for('pages.task_detail', task_id=task.id) if task else url_for('pages.admin_tasks' if g.user.role == 'admin' else 'pages.tasks') }}" class="back-link">{{ icon('back', 15) }}Kembali {{ 'ke detail tugas' if task else 'ke daftar tugas' }}</a>
+    <a href="{{ return_url }}" class="back-link">{{ icon('back', 15) }}Kembali {{ 'ke detail tugas' if task else 'ke daftar tugas' }}</a>
     <header class="page-heading task-form-hero">
         <div>
             <span class="dashboard-kicker">RUANG KERJA / TUGAS</span>
@@ -37,7 +46,7 @@
         <span class="dashboard-deck" aria-hidden="true"><span>{{ icon('edit' if task else 'plus', 24) }}</span></span>
     </header>
     <div class="alert alert-danger" role="alert" data-form-message hidden></div>
-    <form class="task-editor" data-task-form data-user-id="{{ g.user.id }}" data-method="{{ 'PATCH' if task else 'POST' }}"
+    <form class="task-editor"{% if task %} id="task-edit-form"{% endif %} data-task-form data-user-id="{{ g.user.id }}" data-method="{{ 'PATCH' if task else 'POST' }}"
           action="{{ url_for('task_api.update_task', task_id=task.id) if task else url_for('task_api.create_task') }}" method="post">
         <input type="hidden" name="csrf_token" value="{{ csrf_token() }}">
         {# BAGIAN | Judul dan deskripsi #}
@@ -160,12 +169,15 @@
             </div>
             {% endif %}
         </section>
-        {# BAGIAN | Aksi simpan dan batal #}
-        <div class="form-footer">
-            <a class="btn btn-outline-secondary" href="{{ url_for('pages.task_detail', task_id=task.id) if task else url_for('pages.admin_tasks' if g.user.role == 'admin' else 'pages.tasks') }}">Batal</a>
-            <button type="submit" class="btn btn-primary">Simpan Tugas</button>
-        </div>
+        {% if not task %}{{ task_footer(return_url) }}{% endif %}
     </form>
+    {# BAGIAN | Pengelolaan lampiran memakai form terpisah dari Simpan Tugas #}
+    {% if task %}
+        {% with manage_attachments=true %}
+            {% include 'tasks/_attachments.html' %}
+        {% endwith %}
+        {{ task_footer(return_url, editing=true) }}
+    {% endif %}
     {# BAGIAN | Dialog penyisipan tautan deskripsi #}
     <dialog class="confirm-dialog" aria-labelledby="description-link-title" data-description-link-dialog>
         <form method="dialog">

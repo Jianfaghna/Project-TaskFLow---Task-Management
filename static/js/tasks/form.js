@@ -24,7 +24,7 @@ if (taskForm) {
 
     taskForm.addEventListener("submit", async (event) => {
         event.preventDefault();
-        const submit = taskForm.querySelector('[type="submit"]');
+        const submit = taskForm.querySelector('[type="submit"]') || document.getElementById("save-edited-task");
         if (submit.disabled) return;
         clearFieldErrors(taskForm);
         showMessage("");
